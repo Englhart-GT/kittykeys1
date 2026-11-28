@@ -46,6 +46,10 @@
       "oneClick": true,
       "perMachine": false,
       "createDesktopShortcut": true
-    }
+    },
+    "npmRebuild": false,
+    "asarUnpack": [
+      "node_modules/uiohook-napi/**"
+    ]
   }
 }
