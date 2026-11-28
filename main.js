@@ -14,6 +14,15 @@ const { app, BrowserWindow, Tray, Menu, nativeImage, screen, ipcMain, dialog } =
 const path = require('path');
 const fs = require('fs');
 
+/* ---- startup log: only app events and errors, never keystrokes ---- */
+const LOGF = path.join(app.getPath('userData'), 'kittykeys.log');
+function log(...a) { try { fs.mkdirSync(path.dirname(LOGF), { recursive: true }); fs.appendFileSync(LOGF, new Date().toISOString() + ' ' + a.join(' ') + '\n'); } catch (_) {} }
+function fail(tag, e) { const m = String((e && e.stack) || e); log(tag, m); try { dialog.showErrorBox('KittyKeys: ' + tag, m + '\n\nLog: ' + LOGF); } catch (_) {} }
+process.on('uncaughtException', (e) => fail('error', e));
+process.on('unhandledRejection', (e) => fail('promise', e));
+if (process.platform === 'win32') app.disableHardwareAcceleration(); // avoids blank/spinning transparent windows on some laptops
+log('start', app.getVersion(), 'electron', process.versions.electron, process.platform, process.arch);
+
 const BASE_W = 400, BASE_H = 420;
 const SIZES = { big: 1, small: 0.62, mini: 0.38 };       // legacy presets
 const SCALE_MIN = 0.25, SCALE_MAX = 1.6;
@@ -38,7 +47,7 @@ function defaults() {
     lang: ru ? 'ru' : 'en', labels: ru ? 'ru' : 'en', coat: 'pepper', customCoats: [], scale: 1, sound: true, volume: 0.5,
     desk: { caseColor: '#2b2b2d', keyColor: '#f7f5ee', modColor: '#dcd8ca', accentColor: '#f5a23c', mouseColor: '#fbfaf5' },
     showKeys: true, followCursor: true, sleepAfter: 45, privacy: false, greenScreen: false, nap: false,
-    autoStart: false, visible: true, pos: null
+    autoStart: false, visible: true, pos: null, welcomed: false
   };
 }
 const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
@@ -78,6 +87,7 @@ function applyPatch(p, loading) {
   for (const k of ['showKeys', 'followCursor', 'privacy', 'greenScreen', 'nap', 'autoStart', 'visible', 'sound']) if (typeof p[k] === 'boolean') settings[k] = p[k];
   if (Number.isFinite(p.sleepAfter)) settings.sleepAfter = Math.min(600, Math.max(5, Math.round(p.sleepAfter)));
   if (p.pos && Number.isFinite(p.pos.x) && Number.isFinite(p.pos.y)) settings.pos = { x: Math.round(p.pos.x), y: Math.round(p.pos.y) };
+  if (typeof p.welcomed === 'boolean') settings.welcomed = p.welcomed;
   if (!loading) { saveSettings(); afterChange(); }
 }
 function afterChange() {
@@ -252,8 +262,9 @@ app.on('second-instance', openSettings);
 app.on('window-all-closed', (e) => e.preventDefault()); // keep running in the tray
 
 app.whenReady().then(() => {
+  log('ready');
   if (process.platform === 'darwin' && app.dock) app.dock.hide();
-  loadSettings();
+  loadSettings(); log('settings loaded');
   ipcMain.handle('settings:get', () => settings);
   ipcMain.on('settings:set', (_e, patch) => applyPatch(patch));
   ipcMain.on('win:startMove', () => setMoving(true));
@@ -263,7 +274,10 @@ app.whenReady().then(() => {
   ipcMain.on('win:dragStart', () => { if (drag || resize || !overlay) return; const p = screen.getCursorScreenPoint(), b = overlay.getBounds(); drag = { ox: p.x - b.x, oy: p.y - b.y }; setInteractive(true); });
   ipcMain.on('win:resizeStart', () => { if (drag || resize || !overlay) return; const p = screen.getCursorScreenPoint(), b = overlay.getBounds(); resize = { x: b.x, y: b.y, px: p.x, py: p.y, scale: settings.scale, cur: settings.scale }; setInteractive(true); });
   ipcMain.on('win:menu', showQuickMenu);
-  createOverlay(); buildTray(); startHook(); startCursorPoll();
-  if (!fs.existsSync(settingsFile())) { saveSettings(); openSettings(); }
-});
+  createOverlay(); log('overlay created'); buildTray(); log('tray created'); startHook(); log('hook started'); startCursorPoll();
+  overlay.webContents.on('did-fail-load', (_e, c, d) => log('overlay load failed', c, d));
+  overlay.webContents.on('render-process-gone', (_e, d) => log('overlay renderer gone', JSON.stringify(d)));
+  overlay.webContents.on('did-finish-load', () => log('overlay loaded'));
+  if (!settings.welcomed) { settings.welcomed = true; saveSettings(); openSettings(); log('welcome settings opened'); }
+}).catch((e) => fail('startup', e));
 app.on('before-quit', () => { clearInterval(cursorTimer); try { if (uio) uio.stop(); } catch (_) {} });
