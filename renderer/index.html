@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>KittyKeys</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; user-select: none; -webkit-user-select: none; }
+  svg { width: 100%; height: 100%; display: block; }
+  #grip { position: fixed; right: 2px; bottom: 2px; width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,.92); border: 2px solid #26262a; opacity: 0; transition: opacity .15s; cursor: nwse-resize; display: flex; align-items: center; justify-content: center; }
+  #grip::after { content: ''; width: 8px; height: 8px; border-right: 2px solid #26262a; border-bottom: 2px solid #26262a; transform: translate(-1px,-1px); }
+  #grip.near { opacity: .9; }
+  #moveUI { display: none; position: fixed; inset: 0; border: 2px dashed rgba(255,255,255,.9); border-radius: 18px; box-shadow: 0 0 0 2px rgba(0,0,0,.45) inset, 0 0 0 2px rgba(0,0,0,.35); background: rgba(20,20,24,.28); -webkit-app-region: drag; }
+  body.moving #moveUI { display: block; }
+  #moveText { position: absolute; left: 0; right: 0; top: 10px; text-align: center; color: #fff; font: 700 15px system-ui, 'Segoe UI', sans-serif; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+  #moveDone { -webkit-app-region: no-drag; position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); border: 0; border-radius: 999px; padding: 8px 18px; font: 700 14px system-ui, 'Segoe UI', sans-serif; background: #fcd77a; color: #1b1b1f; cursor: pointer; }
+</style>
+</head>
+<body>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="grip"></div>
+<div id="moveUI"><div id="moveText"></div><button id="moveDone"></button></div>
+<script src="coats.js"></script>
+<script src="i18n.js"></script>
+<script src="keys.js"></script>
+<script src="sounds.js"></script>
+<script src="cat.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

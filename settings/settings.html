@@ -1,0 +1,89 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KittyKeys</title>
+<link rel="stylesheet" href="settings.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="stage">
+    <svg id="preview" xmlns="http://www.w3.org/2000/svg"></svg>
+    <p class="hint" id="hotkeys"></p>
+    <div class="safe"><h3 data-i="safeTitle"></h3><p data-i="safe"></p></div>
+  </aside>
+
+  <main>
+    <header>
+      <h1><mark data-i="title"></mark></h1>
+      <p class="tagline" data-i="tagline"></p>
+      <div class="seg" id="lang"><button data-v="ru">Русский</button><button data-v="en">English</button></div>
+    </header>
+
+    <section>
+      <h2><mark data-i="coat"></mark></h2>
+      <div class="pills" id="coats"></div>
+    </section>
+
+    <section>
+      <h2><mark data-i="myCoats"></mark> <small data-i="myCoatsHint"></small></h2>
+      <div class="pills" id="myCoats"></div>
+      <button class="btn" id="newCoat" data-i="newCoat"></button>
+      <div class="editor" id="editor" hidden>
+        <label class="wide"><span data-i="coatName"></span><input type="text" id="e_name" maxlength="24"></label>
+        <label><span data-i="cBase"></span><input type="color" id="e_base"></label>
+        <label><span data-i="cAccent"></span><input type="color" id="e_accent"></label>
+        <label><span data-i="cAccent2"></span><input type="color" id="e_accent2"></label>
+        <label><span data-i="cPaw"></span><input type="color" id="e_paw"></label>
+        <label><span data-i="cEye"></span><input type="color" id="e_eye"></label>
+        <label><span data-i="cEar"></span><input type="color" id="e_ear"></label>
+        <label class="wide"><span data-i="pattern"></span><select id="e_pattern"></select></label>
+        <div class="row wide"><button class="btn primary" id="e_save" data-i="save"></button><button class="btn" id="e_cancel" data-i="cancel"></button></div>
+      </div>
+    </section>
+
+    <section>
+      <h2><mark data-i="desk"></mark> <small data-i="deskHint"></small></h2>
+      <div class="colors">
+        <label><span data-i="kCase"></span><input type="color" data-desk="caseColor"></label>
+        <label><span data-i="kKeys"></span><input type="color" data-desk="keyColor"></label>
+        <label><span data-i="kMods"></span><input type="color" data-desk="modColor"></label>
+        <label><span data-i="kAccent"></span><input type="color" data-desk="accentColor"></label>
+        <label><span data-i="kMouse"></span><input type="color" data-desk="mouseColor"></label>
+      </div>
+    </section>
+
+    <section>
+      <h2><mark data-i="size"></mark></h2>
+      <div class="seg" id="size"><button data-v="1" data-i="big"></button><button data-v="0.62" data-i="small"></button><button data-v="0.38" data-i="mini"></button></div>
+      <div class="inline"><span data-i="scale"></span><input type="range" id="scale" min="25" max="160" step="1"><b id="scaleVal"></b></div>
+      <p class="hint2" data-i="sizeHint"></p>
+    </section>
+
+    <section>
+      <h2><mark data-i="behavior"></mark></h2>
+      <label class="check"><input type="checkbox" id="showKeys"><span data-i="showKeys"></span></label>
+      <label class="check"><input type="checkbox" id="followCursor"><span data-i="follow"></span></label>
+      <label class="check"><input type="checkbox" id="privacy"><span><b data-i="privacy"></b><em data-i="privacyHint"></em></span></label>
+      <label class="check"><input type="checkbox" id="greenScreen"><span data-i="green"></span></label>
+      <label class="check"><input type="checkbox" id="sound"><span data-i="sound"></span></label>
+      <div class="inline"><span data-i="volume"></span><input type="range" id="volume" min="0" max="100" step="1"></div>
+      <label class="check"><input type="checkbox" id="nap"><span data-i="nap"></span></label>
+      <label class="check"><input type="checkbox" id="autoStart"><span data-i="autostart"></span></label>
+      <div class="inline"><span data-i="labels"></span>
+        <div class="seg" id="labels"><button data-v="en" data-i="labelsEn"></button><button data-v="ru" data-i="labelsRu"></button></div></div>
+      <div class="inline"><span data-i="sleepAfter"></span><input type="number" id="sleepAfter" min="5" max="600" step="5"></div>
+      <div class="row"><button class="btn" id="move" data-i="reposition"></button><button class="btn danger" id="quit" data-i="quit"></button></div>
+    </section>
+  </main>
+</div>
+<script src="../renderer/coats.js"></script>
+<script src="../renderer/i18n.js"></script>
+<script src="../renderer/keys.js"></script>
+<script src="../renderer/sounds.js"></script>
+<script src="../renderer/cat.js"></script>
+<script src="settings.js"></script>
+</body>
+</html>
